@@ -51,7 +51,7 @@ const BASE_INPUTS: Inputs = {
   api_key: "secret-key",
   github_token: "gh-token",
   environment: "production",
-  cli_version: "0.19",
+  cli_version: "0.24",
 };
 
 function setInputs(inputs: Inputs, bools: Bools) {
@@ -120,7 +120,7 @@ describe("action run", () => {
     expect(core.setSecret).toHaveBeenCalledWith("secret-key");
     expect(cli.runDeploy).toHaveBeenCalledWith(
       {
-        cliVersion: "0.19",
+        cliVersion: "0.24",
         directory: "dist",
         site: "my-site",
         force: false,
@@ -289,6 +289,23 @@ describe("action run", () => {
         expect.stringContaining("api down"),
       );
       expect(core.setFailed).not.toHaveBeenCalled();
+    });
+
+    test("prunes old records after a successful deploy when keep_deployments is set", async () => {
+      setInputs(
+        { ...BASE_INPUTS, keep_deployments: "1" },
+        { deployments: true, force: false },
+      );
+      (deployment.pruneDeployments as jest.Mock).mockResolvedValue(0 as never);
+
+      await run();
+
+      expect(
+        (deployment.pruneDeployments as jest.Mock).mock.calls[0][2],
+      ).toEqual({
+        environment: "production",
+        keep: 1,
+      });
     });
 
     test("uses the environment input", async () => {

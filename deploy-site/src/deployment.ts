@@ -90,3 +90,35 @@ export async function setDeploymentStatus(
     auto_inactive: true,
   });
 }
+
+// `auto_inactive` skips production deployments, so the history grows with
+// every deploy. Keep the newest `keep` records and delete the rest, which
+// GitHub only allows once they're inactive.
+export async function pruneDeployments(
+  octokit: Octokit,
+  ref: RepoRef,
+  opts: { environment: string; keep: number },
+): Promise<number> {
+  const { owner, repo } = ref;
+  const deployments = await octokit.paginate(
+    octokit.rest.repos.listDeployments,
+    { owner, repo, environment: opts.environment, per_page: 100 },
+  );
+  const old = deployments.sort((a, b) => b.id - a.id).slice(opts.keep);
+
+  for (const { id } of old) {
+    await octokit.rest.repos.createDeploymentStatus({
+      owner,
+      repo,
+      deployment_id: id,
+      state: "inactive",
+    });
+    await octokit.rest.repos.deleteDeployment({
+      owner,
+      repo,
+      deployment_id: id,
+    });
+  }
+
+  return old.length;
+}

@@ -56,16 +56,17 @@ commands and output directories.
 
 ## Inputs
 
-| Input          | Required | Default               | Description                                                                      |
-| -------------- | -------- | --------------------- | -------------------------------------------------------------------------------- |
-| `site`         | yes      |                       | Site name or storage zone ID.                                                    |
-| `directory`    | yes      |                       | Built output directory to deploy (e.g. `dist`).                                  |
-| `api_key`      | yes      |                       | bunny.net API key (store it as a repository secret).                             |
-| `environment`  | no       | `"production"`        | GitHub Environment the deploy is recorded under.                                 |
-| `deployments`  | no       | `"true"`              | Record the deploy in the repository's Environments (needs `deployments: write`). |
-| `github_token` | no       | `${{ github.token }}` | Token used to write the deployment record.                                       |
-| `cli_version`  | no       | `"0.19"`              | `@bunny.net/cli` version range to run (pin bumped per action release).           |
-| `force`        | no       | `"false"`             | Redeploy even when content is unchanged.                                         |
+| Input              | Required | Default               | Description                                                                         |
+| ------------------ | -------- | --------------------- | ----------------------------------------------------------------------------------- |
+| `site`             | yes      |                       | Site name or storage zone ID.                                                       |
+| `directory`        | yes      |                       | Built output directory to deploy (e.g. `dist`).                                     |
+| `api_key`          | yes      |                       | bunny.net API key (store it as a repository secret).                                |
+| `environment`      | no       | `"production"`        | GitHub Environment the deploy is recorded under.                                    |
+| `deployments`      | no       | `"true"`              | Record the deploy in the repository's Environments (needs `deployments: write`).    |
+| `keep_deployments` | no       | `""`                  | Keep only the newest N deployment records in the environment. Empty keeps them all. |
+| `github_token`     | no       | `${{ github.token }}` | Token used to write the deployment record.                                          |
+| `cli_version`      | no       | `"0.24"`              | `@bunny.net/cli` version range to run (pin bumped per action release).              |
+| `force`            | no       | `"false"`             | Redeploy even when content is unchanged.                                            |
 
 The action always passes `site` explicitly (as `--site`) so CI never depends on
 a `.bunny/site.json` manifest or `bunny.jsonc` being checked in, and it expects
@@ -103,11 +104,12 @@ deploy into the repository's Environments tab, which becomes the deploy history:
 - The record is opened **before** the CLI runs, so a failed deploy shows up as a
   failed deployment instead of leaving the last good one as the latest word.
 - On success the status carries the site's live URL, so the environment's
-  "View deployment" button goes to the site; `auto_inactive` retires the
-  previous deploy of that environment.
+  "View deployment" button goes to the site.
 - Recording is best-effort. A missing `deployments: write` scope, a missing
   `github_token`, or an API blip is a warning — the deploy itself still decides
   whether the job passes.
+- Every deploy adds a record. Set `keep_deployments: 1` to keep only the
+  latest and delete the rest after each successful deploy.
 - Set `deployments: false` to skip it entirely, or `environment` to record under
   something other than `production`.
 

@@ -4,8 +4,9 @@ import * as exec from "@actions/exec";
 // path; the action never talks to the bunny API directly.
 
 // The `sites deploy --output json` payload (verified against @bunny.net/cli
-// 0.19). Deploying is publishing, so there is a single shape and `live` is
-// always true; `unchanged` is true when the content was already uploaded, and
+// 0.24). Deploying is publishing, so there is a single shape and `live` is only
+// false when the edge never confirms it; `unchanged` is true when the content
+// was already uploaded, and
 // the already-live no-op omits the upload counters entirely.
 export type DeployOutput = {
   site: string;

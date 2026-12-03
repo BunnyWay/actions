@@ -20,6 +20,10 @@ inputs:
     description: Record the deploy in the repository's Environments via the GitHub Deployments API ("true"/"false"; needs deployments write).
     required: false
     default: "true"
+  keep_deployments:
+    description: Keep only the newest N deployment records in the environment and delete the rest. Empty keeps them all.
+    required: false
+    default: ""
   github_token:
     description: Token used to write the deployment record (needs deployments write).
     required: false
@@ -27,7 +31,7 @@ inputs:
   cli_version:
     description: "@bunny.net/cli version range to run (pin bumped per action release)."
     required: false
-    default: "0.19"
+    default: "0.24"
   force:
     description: Redeploy even when content is unchanged.
     required: false

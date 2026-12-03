@@ -4,6 +4,7 @@ import * as fs from "fs";
 import * as cli from "./cli";
 import {
   createDeployment,
+  pruneDeployments,
   runLogUrl,
   setDeploymentStatus,
   type DeploymentState,
@@ -27,6 +28,7 @@ export async function run() {
     const githubToken = core.getInput("github_token");
     const cliVersion = core.getInput("cli_version");
     const force = core.getBooleanInput("force");
+    const keep = Number(core.getInput("keep_deployments"));
 
     // Mask the API key before spawning anything.
     core.setSecret(apiKey);
@@ -88,6 +90,15 @@ export async function run() {
         `${site} is live (deploy ${output.id}).`,
         url || undefined,
       );
+
+      if (tracker && Number.isInteger(keep) && keep > 0) {
+        await pruneDeployments(tracker.octokit, tracker.ref, {
+          environment,
+          keep,
+        }).catch((error: Error) =>
+          core.warning(`Couldn't prune old deployments: ${error.message}`),
+        );
+      }
     } catch (error: unknown) {
       // Anything thrown past the deploy itself (unparseable output, a network
       // blip) still leaves the environment truthful.
