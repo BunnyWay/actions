@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals";
 import {
   createDeployment,
+  pruneDeployments,
   runLogUrl,
   setDeploymentStatus,
   truncate,
@@ -122,6 +123,29 @@ describe("setDeploymentStatus", () => {
     const body = createDeploymentStatus.mock.calls[0][0];
     expect(body).not.toHaveProperty("environment_url");
     expect(body).not.toHaveProperty("log_url");
+  });
+});
+
+describe("pruneDeployments", () => {
+  test("retires and deletes everything past the newest keep", async () => {
+    const { octokit, createDeploymentStatus } = octokitWith({});
+    const deleteDeployment = jest.fn();
+    octokit.rest.repos.deleteDeployment = deleteDeployment;
+    octokit.paginate = jest
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValue([{ id: 1 }, { id: 3 }, { id: 2 }]);
+
+    await pruneDeployments(octokit, REF, {
+      environment: "production",
+      keep: 1,
+    });
+
+    const ids = (mock: jest.Mock) =>
+      mock.mock.calls.map(
+        (call) => (call[0] as { deployment_id: number }).deployment_id,
+      );
+    expect(ids(createDeploymentStatus)).toEqual([2, 1]);
+    expect(ids(deleteDeployment)).toEqual([2, 1]);
   });
 });
 

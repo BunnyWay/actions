@@ -12,7 +12,7 @@ jest.mock("@actions/exec");
 
 describe("buildDeployArgs", () => {
   const base = {
-    cliVersion: "0.19",
+    cliVersion: "0.24",
     directory: "dist",
     site: "my-site",
     force: false,
@@ -21,7 +21,7 @@ describe("buildDeployArgs", () => {
   test("builds the minimal deploy argv", () => {
     expect(buildDeployArgs(base)).toEqual([
       "--yes",
-      "@bunny.net/cli@0.19",
+      "@bunny.net/cli@0.24",
       "sites",
       "deploy",
       "dist",
@@ -111,7 +111,7 @@ describe("runDeploy", () => {
 
     const result = await runDeploy(
       {
-        cliVersion: "0.19",
+        cliVersion: "0.24",
         directory: "dist",
         site: "my-site",
         force: true,
@@ -137,7 +137,7 @@ describe("runDeploy", () => {
 
     const result = await runDeploy(
       {
-        cliVersion: "0.19",
+        cliVersion: "0.24",
         directory: "dist",
         site: "my-site",
         force: false,
